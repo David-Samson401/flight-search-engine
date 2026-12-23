@@ -1,18 +1,19 @@
 # ✈️ SpotterFlights - Flight Search Engine
 [🔗 Live Demo](https://flight-search-engine-sandy.vercel.app/)
 
-A modern, responsive flight search application built with React and powered by the Amadeus API. Features real-time flight data, interactive price visualization, and advanced filtering capabilities.
+A responsive flight search app built with React, with a price comparison chart, filters and sorting.
+
+> **Demo data:** this app searched flights through the Amadeus Self-Service API until Amadeus closed it on 17 July 2026. It now runs on made-up sample flights in the same response format, so it needs no API keys.
 
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react)
 ![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.x-38B2AC?logo=tailwindcss)
-![Amadeus API](https://img.shields.io/badge/Amadeus-Flight_API-1B69B6)
 
 ---
 
 ##  Features
 
-- **Real-time Flight Search** - Search flights using the Amadeus API test environment
+- **Flight Search** - Search sample flights between any two airports
 - **Interactive Price Chart** - Visualize price comparisons across airlines with Recharts
 - **Advanced Filtering** - Filter by price, stops, departure time, and airlines
 - **Sorting Options** - Sort results by price, duration, or departure time
@@ -33,10 +34,9 @@ A modern, responsive flight search application built with React and powered by t
 | **Framework**        | React 19.2 with Vite                    |
 | **Styling**          | Tailwind CSS v4                         |
 | **Charts**           | Recharts                                |
-| **HTTP Client**      | Axios                                   |
 | **Icons**            | Lucide React                            |
 | **State Management** | React Hooks (useState, useMemo, useRef) |
-| **API**              | Amadeus Flight Offers Search API        |
+| **Data**             | Sample offers in the Amadeus format     |
 
 ---
 
@@ -83,21 +83,19 @@ flight-search-engine/
 │   │       ├── LoadingSkeleton.jsx    # Loading skeleton components
 │   │       └── Toast.jsx              # Toast notification components
 │   │
-│   ├── data/
-│   │   └── mockData.js                # Mock data for development
 │   │
 │   ├── hooks/
 │   │   └── useToast.js                # Toast notification hook
 │   │
 │   ├── services/
-│   │   └── amadeus.js                 # Amadeus API service (auth & search)
+│   │   ├── demoFlights.js             # Builds the sample flight offers
+│   │   └── flightOffers.js            # Turns an offer into what the UI shows
 │   │
 │   ├── App.jsx                        # Main application component
 │   ├── App.css                        # App-specific styles
 │   ├── index.css                      # Global styles & Tailwind imports
 │   └── main.jsx                       # React entry point
 │
-├── .env                               # Environment variables (API keys)
 ├── .gitignore
 ├── eslint.config.js
 ├── index.html
@@ -116,7 +114,6 @@ flight-search-engine/
 
 - Node.js 18+
 - npm or yarn
-- Amadeus API credentials ([Get them here](https://developers.amadeus.com/))
 
 ### 1. Clone the repository
 
@@ -131,16 +128,7 @@ cd flight-search-engine
 npm install
 ```
 
-### 3. Configure environment variables
-
-Create a `.env` file in the root directory:
-
-```env
-VITE_AMADEUS_API_KEY=your_api_key_here
-VITE_AMADEUS_API_SECRET=your_api_secret_here
-```
-
-### 4. Start the development server
+### 3. Start the development server
 
 ```bash
 npm run dev
@@ -161,34 +149,9 @@ The app will be available at `http://localhost:5173`
 
 ---
 
-##  API Integration
+##  Sample data
 
-This app uses the **Amadeus Flight Offers Search API** (test environment).
-
-### Endpoints Used:
-
-- `POST /v1/security/oauth2/token` - OAuth2 authentication
-- `GET /v2/shopping/flight-offers` - Search flight offers
-
-### Search Parameters:
-
-- Origin & destination (IATA codes)
-- Departure date (and return date for round trips)
-- Number of travelers (adults, children, infants)
-- Cabin class
-- Maximum results (default: 50)
-
-### Response Transformation:
-
-The API response is transformed to include:
-
-- Airline name and logo mapping
-- Formatted departure/arrival times
-- Duration in human-readable format
-- Stop count and type
-- Price per person
-
----
+`src/services/demoFlights.js` builds the offers. The same route and date always give the same flights. To connect a live provider, replace `searchFlights` with a call to your own backend, and keep the API key there: anything in a `VITE_` variable ends up in the browser.
 
 ##  UI Components
 
@@ -205,19 +168,6 @@ The API response is transformed to include:
 - **Toast** - Success, error, warning, info notifications
 - **LoadingSkeleton** - Animated loading placeholders
 - **EmptyState** - Initial, no-results, and error states
-
----
-
-##  Security Note
-
- **Important**: This is a frontend-only application. API keys with `VITE_` prefix are exposed in the browser bundle.
-
-**For production deployment**, you should:
-
-1. Create a backend server (Node.js/Express)
-2. Move Amadeus API calls to the backend
-3. Keep API credentials server-side only
-4. Have the frontend call your backend API
 
 ---
 
@@ -244,13 +194,12 @@ The app is fully responsive with breakpoints:
 
 ##  Author
 
-Built with ❤️ using React, Tailwind CSS, and the Amadeus API.
+Built by [David Ogik](https://david-ogik-portfolio.vercel.app).
 
 ---
 
 ## Acknowledgments
 
-- [Amadeus for Developers](https://developers.amadeus.com/) - Flight data API
 - [Recharts](https://recharts.org/) - Charting library
 - [Lucide](https://lucide.dev/) - Icon library
 - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework

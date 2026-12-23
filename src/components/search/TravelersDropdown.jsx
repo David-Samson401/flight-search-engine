@@ -13,7 +13,7 @@ export default function TravelersDropdown({
         <ChevronDown size={16} className="text-slate-400" />
       </span>
       {/* Dropdown Menu */}
-      <div className="absolute top-full left-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+      <div className="absolute top-full -left-32 sm:left-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
         <div className="p-4">
           <p className="text-xs font-bold text-slate-400 uppercase mb-4">
             Travelers

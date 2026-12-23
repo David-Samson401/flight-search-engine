@@ -13,7 +13,18 @@ import { ToastContainer } from "./components/ui/Toast";
 import { useToast } from "./hooks/useToast";
 
 // Services
-import { searchFlights, transformFlightOffer } from "./services/amadeus";
+import { searchFlights } from "./services/demoFlights";
+import { transformFlightOffer } from "./services/flightOffers";
+
+// A date a number of days from today, as YYYY-MM-DD
+const daysFromNow = (days) =>
+  new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
+const partOfDay = (minutes) => {
+  if (minutes < 360) return "night";
+  if (minutes < 720) return "morning";
+  return minutes < 1080 ? "afternoon" : "evening";
+};
 
 // Default filter values
 const defaultFilters = {
@@ -31,12 +42,13 @@ export default function App() {
   const flightResultsRef = useRef(null);
 
   // Search state
-  const [search, setSearch] = useState({
-    origin: "",
-    destination: "",
-    date: "",
-    returnDate: "",
-  });
+  // Starts with an example route, so one press of Search shows results
+  const [search, setSearch] = useState(() => ({
+    origin: "NBO",
+    destination: "LHR",
+    date: daysFromNow(30),
+    returnDate: daysFromNow(44),
+  }));
 
   // Trip type state
   const [tripType, setTripType] = useState("Round Trip");
@@ -116,6 +128,13 @@ export default function App() {
       });
     }
 
+    // Filter by departure time: morning, afternoon or evening
+    if (filters.departureTime !== "any") {
+      result = result.filter(
+        (f) => partOfDay(f.departureMinutes) === filters.departureTime,
+      );
+    }
+
     // Filter by airlines (from filter panel)
     if (filters.airlines.length > 0) {
       result = result.filter((f) =>
@@ -144,9 +163,9 @@ export default function App() {
         case "duration-desc":
           return (b.durationMinutes || 0) - (a.durationMinutes || 0);
         case "departure-asc":
-          return a.departureTime?.localeCompare(b.departureTime);
+          return a.departureMinutes - b.departureMinutes;
         case "departure-desc":
-          return b.departureTime?.localeCompare(a.departureTime);
+          return b.departureMinutes - a.departureMinutes;
         default:
           return 0;
       }
@@ -197,7 +216,7 @@ export default function App() {
     setSearchError(null);
   };
 
-  // Search action using Amadeus API
+  // Search the sample flights
   const handleSearch = async (e) => {
     e.preventDefault();
 
@@ -218,7 +237,7 @@ export default function App() {
     setFlights([]);
 
     try {
-      // Map cabin class to Amadeus format
+      // Map cabin class to the values the offers use
       const travelClassMap = {
         Economy: "ECONOMY",
         "Premium Economy": "PREMIUM_ECONOMY",
@@ -226,8 +245,7 @@ export default function App() {
         First: "FIRST",
       };
 
-      // Call Amadeus API
-      const response = await searchFlights(
+            const response = await searchFlights(
         search.origin,
         search.destination,
         search.date,
@@ -291,6 +309,12 @@ export default function App() {
       <Header />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6">
+        <p className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3 text-sm text-amber-900">
+          <strong>Demo with sample flights.</strong> This app searched flights through
+          Amadeus until it closed its self-service API in July 2026. The
+          flights and prices below are made up.
+        </p>
+
         <SearchSection
           search={search}
           setSearch={setSearch}
